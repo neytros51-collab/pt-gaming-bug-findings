@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-12-02 18:14:48",
+  "updated_at": "2026-12-02 21:14:53",
   "findings": [
     {
       "file": "batch_runner.py",
-      "function": "_remove_token_from_account_file",
-      "severity": "low",
-      "summary": "An expired or empty account may not be removed from the exclusive betting list when its entry is stored with a phone-number label.",
-      "reason": "The list reader accepts entries written as 'phone - token', but the removal step only matches a bare token exactly. For labelled entries the removal silently does nothing, so a dead or zero-balance account stays staged and keeps being picked for real-money runs."
+      "function": "batch_claim_cashback",
+      "severity": "medium",
+      "summary": "A brief network hiccup during a bulk cashback claim can wrongly mark a healthy account's login as expired and remove it from the saved list.",
+      "reason": "When the request itself fails (timeout or dropped connection) rather than the server rejecting the login, the account is still recorded as expired and its saved login entry is deleted. The balance-check path already distinguishes these cases, but cashback does not, so accounts can be dropped from later bulk runs for no real reason."
     },
     {
-      "file": "Login_password.py",
-      "function": "_remove_token_from_file",
-      "severity": "low",
-      "summary": "Removing one expired session from the saved token list can also delete a different account's entry.",
-      "reason": "Lines are matched by whether they merely end with the given token text rather than by an exact match. If one token is the tail of another, the other account's saved session line is erased too."
+      "file": "jdb_dice.py",
+      "function": "place_one_bet",
+      "severity": "medium",
+      "summary": "A dice bet can be sent a second time if the first reply is lost and the balance could not be checked at that moment.",
+      "reason": "The duplicate-bet protection only works when the balance was successfully read both before and after the lost reply. If either balance lookup fails (for example from a network problem, which is exactly when a reply is likely to be lost), the same bet is resent, so real money can be wagered twice."
     },
     {
-      "file": "deposit_voucher.py",
-      "function": "auto_claim_vouchers",
+      "file": "gcash_withdraw.py",
+      "function": "describe_withdraw_status",
       "severity": "low",
-      "summary": "If the voucher chosen at deposit time is no longer offered, a different voucher is attached automatically.",
-      "reason": "When the remembered choice cannot be found in the current list, the code falls back to the highest-bonus eligible voucher without telling the user. The user may consume a voucher they did not select."
+      "summary": "A withdrawal whose status text says it was unsuccessful or not completed could be shown to the user as a success.",
+      "reason": "The status is decided by looking for words like 'success' or 'completed' anywhere in the text before checking for failure words, so wording such as 'unsuccessful' or 'not completed' matches the success check first. The user could believe a payout arrived when it did not."
     }
   ]
 }
