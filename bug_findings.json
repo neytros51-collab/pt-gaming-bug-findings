@@ -1,0 +1,103 @@
+{
+  "updated_at": "2026-12-02 13:33:44",
+  "findings": [
+    {
+      "file": "ColorGame.py",
+      "function": "encode_varint / build_bet_frame",
+      "severity": "medium",
+      "summary": "A negative bet amount makes encode_varint loop forever.",
+      "reason": "build_bet_frame does not validate amount_php, and batch_colorgame parses it with a bare float(). For a negative amount, n >>= 7 settles at -1, so `if n:` is always true. encode_varint then never returns and keeps growing its buffer until the process hangs or runs out of memory. I confirmed the hang in isolation. The balance pre-check (bal < needed_centavos) also passes for negative amounts."
+    },
+    {
+      "file": "ColorGame.py",
+      "function": "run_for_logged_in_phones",
+      "severity": "low",
+      "summary": "A failed balance check counts as funded, so the account bets anyway.",
+      "reason": "When check_balance returns a non-200 response, bal is None. The `bal is not None and bal < needed` test is then false and the phone is appended to funded_phones. Accounts with an unknown balance proceed to real-money bets instead of being skipped."
+    },
+    {
+      "file": "jdb_dice.py",
+      "function": "run",
+      "severity": "medium",
+      "summary": "If the dice reconnect fails, the finally block calls .close() on None and raises AttributeError.",
+      "reason": "_reconnect_dice_session returns None after exhausting its attempts, and run assigns that to dice_session and breaks. The finally block then runs dice_session.close() on None. The AttributeError replaces the normal return, so final_balance is lost and the batch summary drops the account."
+    },
+    {
+      "file": "jdb_dice.py",
+      "function": "build_spin_request / run",
+      "severity": "low",
+      "summary": "Bet amount and spin count are never validated before the real-money wire call.",
+      "reason": "amount_php goes straight into round(amount_php*1000). batch_dice and main parse it with float() and int() without range checks. A zero, negative or tiny amount passes the `balance < amount` check and is sent to the server as a bogus int64 bet. This breaks the project's rule that money fields must be restricted to observed-good values."
+    },
+    {
+      "file": "keno.py",
+      "function": "connect",
+      "severity": "low",
+      "summary": "The balance pre-check compares against one round's bet, not the total across all rounds.",
+      "reason": "connect() skips the account only when balance < bet_amount. run() then plays 1, 5 or 10 rounds, so the real stake is bet_amount*rounds. An account that can afford one round but not ten is not skipped and its bet can fail partway. bet_amount is also never validated."
+    },
+    {
+      "file": "keno.py",
+      "function": "KenoSession._recv_until",
+      "severity": "low",
+      "summary": "A closed socket makes _recv_until busy-loop until the timeout.",
+      "reason": "The blanket `except Exception: continue` also swallows WebSocketConnectionClosedException. After the server closes the socket, every recv() raises immediately, so the loop spins at full CPU for the whole 20s deadline before raising TimeoutError. It also hides the real cause of the failure."
+    },
+    {
+      "file": "claim_free_spin.py",
+      "function": "_balance_php / run_free_spins / run_one",
+      "severity": "medium",
+      "summary": "_balance_php returns 0.0 when the balance request fails, which produces bogus win and loss numbers.",
+      "reason": "On any non-200 response _balance_php returns 0.0, which looks like a real zero balance. run_free_spins then reports a false spin_win and resets prev_balance to 0, so the next spin shows a huge false win. run_one computes won = balance_after - balance_before = -balance_before. That wrong figure flows into batch_free_spin's summary as a net result."
+    },
+    {
+      "file": "batch_runner.py",
+      "function": "_remove_token_from_account_file",
+      "severity": "medium",
+      "summary": "account.txt is rewritten without any lock while worker threads call it concurrently.",
+      "reason": "Keno and Dice workers run in a ThreadPoolExecutor and call this from keno.connect and jdb_dice.run. It reads the file, filters it and rewrites it with open(..., 'w') with no lock. Two threads can read the same list and the later write undoes the earlier removal. An interleaved truncate and write can also drop other accounts' tokens. account.txt is the exclusive whitelist of accounts allowed to place real-money bets."
+    },
+    {
+      "file": "batch_runner.py",
+      "function": "_proxy_for_phone",
+      "severity": "low",
+      "summary": "Blank lines in proxies.txt shift every later account onto the wrong proxy.",
+      "reason": "The docstring says a blank line makes that phone fall back to the shared proxy. _read_lines drops blank lines before indexing, so one blank line moves every later account onto its neighbour's proxy. Accounts end up on the wrong IPs, and several can share a single IP."
+    },
+    {
+      "file": "batch_runner.py",
+      "function": "_save_login_result",
+      "severity": "low",
+      "summary": "token.txt is written under a different lock than the one Login_password uses.",
+      "reason": "_save_login_result appends to token.txt under batch_runner._session_lock. lp._save_session and lp._remove_token_from_file read and rewrite the same file under lp._SESSION_FILE_LOCK. The two locks do not exclude each other, so a concurrent auto-relogin can rewrite token.txt from a stale read and drop the line that was just appended."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "_write_account_file / _load_sessions / ensure_valid_session",
+      "severity": "low",
+      "summary": "Session files are written non-atomically and read without the lock, so a concurrent read can see a half-written file.",
+      "reason": "_write_account_file opens the file with 'w', which truncates it before writing. ensure_valid_session reads through _load_sessions with no lock. A reader that lands in that window gets a JSON ValueError, which _read_account_file turns into {}. The account then looks like it has no session, which triggers an unnecessary auto-relogin with a CapSolver Turnstile solve, or a spurious 'no session' failure."
+    },
+    {
+      "file": "register.py",
+      "function": "register_from_file",
+      "severity": "medium",
+      "summary": "One failed registration aborts the whole batch.",
+      "reason": "In the manual path, the for-loop calls register_or_login with no try/except. The auto path wraps ex.map in list(), which re-raises the first worker exception. A single RequestException from _post_with_retry (signin_with_code does not catch it), or a CapSolver RuntimeError, stops the remaining phones. In the auto path the results of the other workers are lost."
+    },
+    {
+      "file": "Cypher.py",
+      "function": "poll_otp / list_devices / _current_otp_values",
+      "severity": "low",
+      "summary": "SQLite connections are leaked when a query raises.",
+      "reason": "The connection is opened and then closed only on the success path. In poll_otp the except branch logs the error but never closes conn, and the loop retries every few seconds. Each failed poll leaks a handle. list_devices and _current_otp_values have the same pattern, so a locked or corrupt DB can exhaust handles over a long poll."
+    },
+    {
+      "file": "register.py",
+      "function": "register_or_login / Cypher.poll_otp",
+      "severity": "low",
+      "summary": "A fast OTP can be rejected as stale.",
+      "reason": "poll_otp snapshots the row's existing OTP as stale at the start of the call, which is after send_login_code has returned. If the SMS lands in the row before that snapshot, the fresh code is in stale_values and is never accepted. Polling then times out and falls back to manual entry."
+    }
+  ]
+}
