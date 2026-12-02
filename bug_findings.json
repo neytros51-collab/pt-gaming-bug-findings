@@ -1,26 +1,5 @@
-{
-  "updated_at": "2026-12-02 14:53:25",
-  "findings": [
-    {
-      "file": "bag.py",
-      "function": "list_bag_items / fetch_bag_item_details / fetch_bag_contents",
-      "severity": "low",
-      "summary": "Two bag API calls don't catch requests exceptions, unlike check_bag_summary in the same file.",
-      "reason": "list_bag_items and fetch_bag_item_details call lp._post_with_retry with no try/except for RequestException. A network failure after the summary call succeeds propagates through fetch_bag_contents and check_bag, so the whole Bag check crashes (and in bulk mode kills that worker) instead of printing 'no itemized contents'."
-    },
-    {
-      "file": "deposit_voucher.py",
-      "function": "_save_pending_voucher / _clear_pending_voucher",
-      "severity": "low",
-      "summary": "pending_vouchers.json is updated by an unlocked read-modify-write on one shared file.",
-      "reason": "Both functions load the whole dict, change one phone's entry, and rewrite the file. Two concurrent bulk workers doing this for different phones can overwrite each other, losing a pending voucher record. A crash mid-write can also truncate the file; the loader then returns {} and every pending voucher is silently dropped."
-    },
-    {
-      "file": "gcash_withdraw.py",
-      "function": "_add_gcash_flow",
-      "severity": "low",
-      "summary": "Turnstile tokens are solved before the manual OTP and password prompts, so they can expire before use.",
-      "reason": "bind_cf_token (COMMON_INVISABLE) is solved first, then the user waits for the SMS code and types the OTP and password before bind_gcash sends it. Turnstile tokens are short-lived and single-use, so a slow user gets a rejected bind after the OTP was already consumed. The bind token should be solved right before bind_gcash."
-    }
-  ]
-}
+{"updated_at": "2026-12-02 15:14:28", "findings": [
+{"file": "Login_password.py", "function": "_post_with_retry", "severity": "medium",
+ "summary": "A money-moving request that times out can be sent a second time automatically, which could result in a duplicate withdrawal.",
+ "reason": "When a request to the server times out or the connection drops, the program resends the exact same request up to three times. If the server had already accepted the first attempt before the reply was lost, the repeat could be processed as a second withdrawal or payment. Requests that move money should not be retried blindly; they should check the real outcome first."}
+]}
