@@ -1,12 +1,26 @@
 {
-  "updated_at": "2026-12-02 15:50:00",
+  "updated_at": "2026-12-02 18:14:48",
   "findings": [
     {
-      "file": "gcash_withdraw.py",
-      "function": "main",
+      "file": "batch_runner.py",
+      "function": "_remove_token_from_account_file",
       "severity": "low",
-      "summary": "After adding a new payout number, the withdrawal may still go to a previously saved number.",
-      "reason": "When a new payout destination is added during the withdrawal flow, the program picks whichever saved destination the server marks as the default, and only falls back to the newly added one if none is marked. If the older number stays marked as default, the money is sent to it instead of the number the user just added, with no warning."
+      "summary": "An expired or empty account may not be removed from the exclusive betting list when its entry is stored with a phone-number label.",
+      "reason": "The list reader accepts entries written as 'phone - token', but the removal step only matches a bare token exactly. For labelled entries the removal silently does nothing, so a dead or zero-balance account stays staged and keeps being picked for real-money runs."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "_remove_token_from_file",
+      "severity": "low",
+      "summary": "Removing one expired session from the saved token list can also delete a different account's entry.",
+      "reason": "Lines are matched by whether they merely end with the given token text rather than by an exact match. If one token is the tail of another, the other account's saved session line is erased too."
+    },
+    {
+      "file": "deposit_voucher.py",
+      "function": "auto_claim_vouchers",
+      "severity": "low",
+      "summary": "If the voucher chosen at deposit time is no longer offered, a different voucher is attached automatically.",
+      "reason": "When the remembered choice cannot be found in the current list, the code falls back to the highest-bonus eligible voucher without telling the user. The user may consume a voucher they did not select."
     }
   ]
 }
