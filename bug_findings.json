@@ -1,26 +1,12 @@
 {
-  "updated_at": "2026-12-02 15:27:20",
+  "updated_at": "2026-12-02 15:50:00",
   "findings": [
     {
-      "file": "bag.py",
-      "function": "_export_bag_excel",
+      "file": "gcash_withdraw.py",
+      "function": "main",
       "severity": "low",
-      "summary": "Exported spreadsheets of account bag contents include the account's full login token in plain text.",
-      "reason": "Anyone who gets a copy of an exported report, for example by sharing it or syncing the folder to cloud storage, could reuse that token to access the account until it expires. The token is not needed to read the report and should be left out."
-    },
-    {
-      "file": "Login_password.py",
-      "function": "_log_expired_token / _log_zero_balance_token",
-      "severity": "low",
-      "summary": "Record files of expired or empty accounts are written without any protection against two actions happening at once.",
-      "reason": "When several accounts are processed in parallel, two entries can be written at the same moment and end up mixed together on one line. That makes the records unreliable and can leave an account listed incorrectly or not at all."
-    },
-    {
-      "file": "deposit_voucher.py",
-      "function": "run_deposit",
-      "severity": "low",
-      "summary": "A voucher can be saved and submitted for a deposit that has no valid order reference.",
-      "reason": "If the server accepts a deposit but does not return an order number, the voucher is still recorded and submitted with an empty order reference. The voucher attempt then fails silently and a stale pending record stays behind, which can cause the voucher to be matched to the wrong deposit later."
+      "summary": "After adding a new payout number, the withdrawal may still go to a previously saved number.",
+      "reason": "When a new payout destination is added during the withdrawal flow, the program picks whichever saved destination the server marks as the default, and only falls back to the newly added one if none is marked. If the older number stays marked as default, the money is sent to it instead of the number the user just added, with no warning."
     }
   ]
 }
