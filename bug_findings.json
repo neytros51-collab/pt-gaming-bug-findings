@@ -1,33 +1,26 @@
 {
-  "updated_at": "2026-12-02 15:15:01",
+  "updated_at": "2026-12-02 15:27:20",
   "findings": [
     {
-      "file": "batch_runner.py",
-      "function": "batch_colorgame",
-      "severity": "medium",
-      "summary": "The colour-game bulk run accepts bet amounts and round counts without checking them, so bad input can crash it or place unintended real-money bets.",
-      "reason": "Typed text that is not a number stops the run with an unhandled error. Zero, negative, infinite or not-a-number amounts and round counts are passed on unchanged to the real-money betting step. The other bulk games check for a positive, finite amount first."
-    },
-    {
-      "file": "batch_runner.py",
-      "function": "batch_check_balance",
-      "severity": "medium",
-      "summary": "A brief network hiccup during a balance check can make a healthy login look expired and remove it from the saved token list.",
-      "reason": "Any failed balance check, including a timeout or dropped connection, is treated as an expired login. The token is then logged as expired and deleted from the saved list. The account has to be logged in again by hand even though nothing was wrong with it. The cashback and token-list balance checks have the same problem."
+      "file": "bag.py",
+      "function": "_export_bag_excel",
+      "severity": "low",
+      "summary": "Exported spreadsheets of account bag contents include the account's full login token in plain text.",
+      "reason": "Anyone who gets a copy of an exported report, for example by sharing it or syncing the folder to cloud storage, could reuse that token to access the account until it expires. The token is not needed to read the report and should be left out."
     },
     {
       "file": "Login_password.py",
-      "function": "ensure_valid_session",
+      "function": "_log_expired_token / _log_zero_balance_token",
       "severity": "low",
-      "summary": "Automatic re-login pays for a captcha solve that is never used, and a temporary network failure triggers a full re-login.",
-      "reason": "The first captcha solution is thrown away and replaced by a second one before any login attempt, so every re-login costs two solves. A momentary connection error during the session check is also treated as an expired session. That starts an unnecessary re-login and can replace a working session."
+      "summary": "Record files of expired or empty accounts are written without any protection against two actions happening at once.",
+      "reason": "When several accounts are processed in parallel, two entries can be written at the same moment and end up mixed together on one line. That makes the records unreliable and can leave an account listed incorrectly or not at all."
     },
     {
-      "file": "batch_runner.py",
-      "function": "_save_login_result",
+      "file": "deposit_voucher.py",
+      "function": "run_deposit",
       "severity": "low",
-      "summary": "Saved login tokens can be lost or duplicated when several accounts log in while other saves run at the same time.",
-      "reason": "The bulk login writes to the shared token list under a different lock than the rest of the app, so two writers can overwrite each other's changes. It also always adds a new line instead of replacing the account's old entry, so duplicate and stale tokens build up."
+      "summary": "A voucher can be saved and submitted for a deposit that has no valid order reference.",
+      "reason": "If the server accepts a deposit but does not return an order number, the voucher is still recorded and submitted with an empty order reference. The voucher attempt then fails silently and a stale pending record stays behind, which can cause the voucher to be matched to the wrong deposit later."
     }
   ]
 }
