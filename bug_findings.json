@@ -1,47 +1,26 @@
 {
-  "updated_at": "2026-12-02 14:40:50",
+  "updated_at": "2026-12-02 14:53:25",
   "findings": [
     {
+      "file": "bag.py",
+      "function": "list_bag_items / fetch_bag_item_details / fetch_bag_contents",
+      "severity": "low",
+      "summary": "Two bag API calls don't catch requests exceptions, unlike check_bag_summary in the same file.",
+      "reason": "list_bag_items and fetch_bag_item_details call lp._post_with_retry with no try/except for RequestException. A network failure after the summary call succeeds propagates through fetch_bag_contents and check_bag, so the whole Bag check crashes (and in bulk mode kills that worker) instead of printing 'no itemized contents'."
+    },
+    {
+      "file": "deposit_voucher.py",
+      "function": "_save_pending_voucher / _clear_pending_voucher",
+      "severity": "low",
+      "summary": "pending_vouchers.json is updated by an unlocked read-modify-write on one shared file.",
+      "reason": "Both functions load the whole dict, change one phone's entry, and rewrite the file. Two concurrent bulk workers doing this for different phones can overwrite each other, losing a pending voucher record. A crash mid-write can also truncate the file; the loader then returns {} and every pending voucher is silently dropped."
+    },
+    {
       "file": "gcash_withdraw.py",
-      "function": "main",
-      "severity": "medium",
-      "summary": "The interactive CLI withdraw path ignores the responses of the pre-submit balance/KYC checks and always calls submit_withdraw().",
-      "reason": "withdraw_for_phone() was fixed to abort when check_balance_for_withdraw/get_kyc return a non-0/200 code, but main() still calls the same five checks and discards the results (lines ~343-350). A rejected balance or KYC check therefore never stops a real-money withdrawal request from being submitted."
-    },
-    {
-      "file": "keno.py",
-      "function": "main / _encode_bet_frame",
-      "severity": "medium",
-      "summary": "User-supplied --picks are never validated for range (1-80) or duplicates before being sent on the wire.",
-      "reason": "_encode_bet_frame only checks len(picks)==10, then sends bytes(p-1). Picks such as 81+, or ten copies of the same number, are encoded as-is and sent in a real-money bet frame (p<=0 only fails by accident with a ValueError after the session is opened). This violates the project rule that money-relevant inputs be restricted to observed-working values."
-    },
-    {
-      "file": "keno.py",
-      "function": "connect",
-      "severity": "medium",
-      "summary": "A balance that is positive but lower than bet_amount*rounds is logged as a zero-balance token and removed from account.txt.",
-      "reason": "After the pre-check was changed to compare against the full session cost, the below-threshold branch still calls lp._log_zero_balance_token() and batch_runner._remove_token_from_account_file(). An account with e.g. PHP 0.03 left that is asked to play 5 rounds at 0.01 is permanently dropped from the staged list and mislabelled zero-balance, even though it could play fewer rounds."
-    },
-    {
-      "file": "keno.py",
-      "function": "connect",
+      "function": "_add_gcash_flow",
       "severity": "low",
-      "summary": "The websocket opened by KenoSession is leaked if join() or login() raises.",
-      "reason": "connect() constructs KenoSession and then calls session.join() and session.login(), which can raise TimeoutError/ConnectionError from _recv_until. Nothing closes session.ws on that path, and KenoSession.__init__ also leaves failed-attempt sockets open when ws.recv() fails after create_connection succeeds. In bulk runs this leaks one socket per failed account."
-    },
-    {
-      "file": "withdrawal_checker.py",
-      "function": "main",
-      "severity": "low",
-      "summary": "A single transient network failure in --watch mode stops the watcher with a misleading 're-run Login_password' message.",
-      "reason": "gw._post() converts request exceptions into {'code': -1, ...}, and main() treats any non-0/200 code as a dead session and returns. A momentary connection drop during a long watch ends monitoring of a pending withdrawal instead of retrying on the next poll."
-    },
-    {
-      "file": "claim_free_spin.py",
-      "function": "run_one / run_free_spins",
-      "severity": "low",
-      "summary": "Free-spin results are lost, and an exception can escape, when a network or balance error occurs outside the narrow try blocks.",
-      "reason": "check_free_spin() (get_sso_info uses raise_for_status with no handling) is called outside run_one's try/except, so an HTTP/network error propagates uncaught. Inside run_free_spins, a RuntimeError from _balance_php after a spin was already sent propagates, so run_one reports 'failed' and discards spins_sent even though real free spins were placed."
+      "summary": "Turnstile tokens are solved before the manual OTP and password prompts, so they can expire before use.",
+      "reason": "bind_cf_token (COMMON_INVISABLE) is solved first, then the user waits for the SMS code and types the OTP and password before bind_gcash sends it. Turnstile tokens are short-lived and single-use, so a slow user gets a rejected bind after the OTP was already consumed. The bind token should be solved right before bind_gcash."
     }
   ]
 }
