@@ -1,19 +1,40 @@
 {
-  "updated_at": "2026-12-03 09:14:31",
+  "updated_at": "2026-12-03 12:15:00",
   "findings": [
+    {
+      "file": "batch_runner.py",
+      "function": "batch_claim_cashback",
+      "severity": "medium",
+      "summary": "A brief network hiccup while checking for cashback makes a healthy account look like its login expired.",
+      "reason": "If the cashback check fails because of a dropped connection or an unreadable reply, the account's saved login is recorded as expired and removed from the active login list. The account then silently drops out of later bulk runs even though nothing was wrong with it."
+    },
+    {
+      "file": "jdb_dice.py",
+      "function": "run",
+      "severity": "low",
+      "summary": "A momentary connection failure during the pre-bet balance check can get a working account permanently removed from the betting list.",
+      "reason": "When the earlier balance result isn't available (for example right after an automatic re-login), any failed balance request, including a plain network error, is treated as an expired login. The account's login is logged as dead and deleted from the account list, so it stops being used until someone re-adds it."
+    },
+    {
+      "file": "keno.py",
+      "function": "connect",
+      "severity": "low",
+      "summary": "A temporary network error during the balance check can wrongly remove a good account from the betting list.",
+      "reason": "A failed balance request caused by a dropped connection is handled the same as a genuinely expired login. The account's login is recorded as expired and removed from the account list even though it was still valid."
+    },
+    {
+      "file": "JDBmines.py",
+      "function": "run",
+      "severity": "low",
+      "summary": "A momentary network failure before a Mines game can cause a valid account to be dropped from the account list.",
+      "reason": "If the balance lookup fails for any reason, including a transient connection problem, the account is treated as having an expired login and deleted from the list. A healthy account is lost over a hiccup that would have succeeded on retry."
+    },
     {
       "file": "gcash_withdraw.py",
       "function": "describe_withdraw_status",
       "severity": "low",
-      "summary": "A withdrawal that was unsuccessful or not completed can be shown to the user as a success.",
-      "reason": "The status text from the server is matched against simple keywords such as 'successful' and 'completed' before any failure wording is checked. A message like 'unsuccessful' or 'not completed' therefore gets labelled as paid, so the user may believe money arrived when it did not."
-    },
-    {
-      "file": "keno.py",
-      "function": "main",
-      "severity": "low",
-      "summary": "The bet amount typed by the user is not checked, so zero, negative or invalid values skip the balance safety check.",
-      "reason": "The balance check multiplies the entered amount by the number of rounds and compares it with the balance. A zero or negative amount makes that requirement zero or below, so a bet is placed on an account that cannot afford it and the reported net result is wrong."
+      "summary": "A withdrawal whose status text is negative but contains a positive word can be shown as successful.",
+      "reason": "The status is classified by looking for words like 'success' or 'paid' anywhere in the text, so wording such as 'unsuccessful' or 'unpaid' would be reported as a completed payout. The user could believe money arrived when it did not."
     }
   ]
 }
