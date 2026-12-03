@@ -1,26 +1,19 @@
 {
-  "updated_at": "2026-12-03 06:14:32",
+  "updated_at": "2026-12-03 09:14:31",
   "findings": [
     {
-      "file": "jdb_dice.py",
-      "function": "place_one_bet",
-      "severity": "medium",
-      "summary": "A dice bet can be placed twice if the game's reply is lost and a balance check fails at the same moment.",
-      "reason": "When no reply arrives, the tool checks whether the balance changed before resending the bet. If that balance check itself fails (for example a brief network problem), the tool treats it as 'nothing happened' and sends the same bet again, so real money can be wagered twice."
+      "file": "gcash_withdraw.py",
+      "function": "describe_withdraw_status",
+      "severity": "low",
+      "summary": "A withdrawal that was unsuccessful or not completed can be shown to the user as a success.",
+      "reason": "The status text from the server is matched against simple keywords such as 'successful' and 'completed' before any failure wording is checked. A message like 'unsuccessful' or 'not completed' therefore gets labelled as paid, so the user may believe money arrived when it did not."
     },
     {
-      "file": "batch_runner.py",
-      "function": "batch_claim_cashback",
+      "file": "keno.py",
+      "function": "main",
       "severity": "low",
-      "summary": "A temporary network problem during a bulk cashback claim makes a healthy account look expired and gets it dropped from the working lists.",
-      "reason": "Any failed check is recorded as an expired login, including simple connection failures. Other bulk actions already tell these two cases apart, so a momentary hiccup can wrongly remove a good account from the saved lists."
-    },
-    {
-      "file": "jdb_dice.py",
-      "function": "run",
-      "severity": "low",
-      "summary": "An account with a positive balance that is slightly below the requested bet is wrongly recorded as having zero balance and removed from the account list.",
-      "reason": "The check treats any balance smaller than the bet as empty. The account could still place smaller bets, but it is logged as zero-balance and removed, so it is skipped in later runs."
+      "summary": "The bet amount typed by the user is not checked, so zero, negative or invalid values skip the balance safety check.",
+      "reason": "The balance check multiplies the entered amount by the number of rounds and compares it with the balance. A zero or negative amount makes that requirement zero or below, so a bet is placed on an account that cannot afford it and the reported net result is wrong."
     }
   ]
 }
