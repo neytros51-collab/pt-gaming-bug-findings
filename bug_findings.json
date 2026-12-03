@@ -1,26 +1,33 @@
 {
-  "updated_at": "2026-12-03 18:14:33",
+  "updated_at": "2026-12-03 21:14:35",
   "findings": [
     {
-      "file": "deposit_voucher.py",
-      "function": "run_deposit",
+      "file": "Login_password.py",
+      "function": "_post_with_retry",
       "severity": "medium",
-      "summary": "After a deposit, the app tells the user their voucher was applied even when the voucher request was actually rejected.",
-      "reason": "The result of the voucher-attach request is never checked before a success-style message is shown. If the server refuses or the network drops, the user believes a bonus is on the way and may not retry, so they could lose the bonus."
+      "summary": "A money action that times out can be sent again automatically, which may create a duplicate withdrawal or deposit order.",
+      "reason": "When a request to the server is slow and times out, the tool quietly resends it up to two more times, even for actions that move real money. If the first attempt actually reached the server, the repeated attempt could be processed as a second withdrawal or deposit order."
     },
     {
       "file": "gcash_withdraw.py",
-      "function": "describe_withdraw_status",
+      "function": "verify_withdraw_outcome",
       "severity": "low",
-      "summary": "A withdrawal whose status text says it was unsuccessful can be shown to the user as a success.",
-      "reason": "Status text is matched by looking for the word for success before checking for failure words. A message such as 'unsuccessful' or 'not successful' contains that word and is reported as paid, so a failed payout can be displayed as completed and a watch for pending withdrawals could stop early."
+      "summary": "The post-withdrawal check assumes the first entry in the history is the withdrawal that was just made.",
+      "reason": "If the history is ordered differently or another withdrawal exists, the check can report the status and amount of the wrong order. This can show a false 'success' or a false warning about money leaving the account."
     },
     {
-      "file": "keno.py",
-      "function": "run",
+      "file": "Login_password.py",
+      "function": "warn_if_abnormal",
       "severity": "low",
-      "summary": "The bet amount a user chooses for Keno is only used for the on-screen win and loss figures. It is never sent to the game.",
-      "reason": "The game request carries the picks and the number of rounds but no stake. If a user enters a stake other than the game's fixed one, the reported winnings and net result are computed on the wrong amount and do not match the real balance change."
+      "summary": "Ordinary server messages containing words like 'blocked' or 'disabled' can be mistaken for an account suspension.",
+      "reason": "The check looks for these words anywhere in any server response, including unrelated messages such as a feature being disabled. This can raise false alarms that stop deposits or withdrawals for a healthy account."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "check_recharge_status",
+      "severity": "low",
+      "summary": "Deposit confirmation only looks at the ten most recent records, so an older deposit may wrongly appear as not found.",
+      "reason": "If several other deposits are made close together, the order being checked can fall off the first page. The tool then reports it as still pending or missing, which can delay or block follow-up deposits."
     }
   ]
 }
