@@ -1,12 +1,26 @@
 {
-  "updated_at": "2026-12-03 03:14:29",
+  "updated_at": "2026-12-03 06:14:32",
   "findings": [
     {
-      "file": "gcash_withdraw.py",
-      "function": "describe_withdraw_status",
+      "file": "jdb_dice.py",
+      "function": "place_one_bet",
+      "severity": "medium",
+      "summary": "A dice bet can be placed twice if the game's reply is lost and a balance check fails at the same moment.",
+      "reason": "When no reply arrives, the tool checks whether the balance changed before resending the bet. If that balance check itself fails (for example a brief network problem), the tool treats it as 'nothing happened' and sends the same bet again, so real money can be wagered twice."
+    },
+    {
+      "file": "batch_runner.py",
+      "function": "batch_claim_cashback",
       "severity": "low",
-      "summary": "A withdrawal that the server describes as unsuccessful could be shown to the user as a successful payout.",
-      "reason": "The status wording is checked by looking for the word 'success' anywhere in the text before checking for failure words, so a message such as 'unsuccessful' or 'not successful' is classified as paid. The user could then believe money arrived (and a watch loop would stop) when the withdrawal actually failed."
+      "summary": "A temporary network problem during a bulk cashback claim makes a healthy account look expired and gets it dropped from the working lists.",
+      "reason": "Any failed check is recorded as an expired login, including simple connection failures. Other bulk actions already tell these two cases apart, so a momentary hiccup can wrongly remove a good account from the saved lists."
+    },
+    {
+      "file": "jdb_dice.py",
+      "function": "run",
+      "severity": "low",
+      "summary": "An account with a positive balance that is slightly below the requested bet is wrongly recorded as having zero balance and removed from the account list.",
+      "reason": "The check treats any balance smaller than the bet as empty. The account could still place smaller bets, but it is logged as zero-balance and removed, so it is skipped in later runs."
     }
   ]
 }
