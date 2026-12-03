@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-12-03 15:15:19",
+  "updated_at": "2026-12-03 18:14:33",
   "findings": [
     {
-      "file": "jdb_dice.py",
-      "function": "run",
+      "file": "deposit_voucher.py",
+      "function": "run_deposit",
       "severity": "medium",
-      "summary": "An account that still has some money can be wrongly treated as empty and dropped from the list of accounts to play.",
-      "reason": "When an account's balance is lower than the requested bet, it is recorded as having zero balance and its saved login entry is removed from the working list, even though it may hold a positive balance and could still play with a smaller bet. The user then silently loses that account from later bulk runs and has to re-add it by hand."
+      "summary": "After a deposit, the app tells the user their voucher was applied even when the voucher request was actually rejected.",
+      "reason": "The result of the voucher-attach request is never checked before a success-style message is shown. If the server refuses or the network drops, the user believes a bonus is on the way and may not retry, so they could lose the bonus."
     },
     {
-      "file": "jdb_dice.py",
-      "function": "run",
+      "file": "gcash_withdraw.py",
+      "function": "describe_withdraw_status",
       "severity": "low",
-      "summary": "A bet amount that is not a real number (such as 'nan' or infinity) is accepted when running a single account directly.",
-      "reason": "The check only rejects zero and negative amounts, and an invalid number slips through that comparison. It then reaches the real-money bet request and could produce a garbage wager or a confusing failure instead of a clear error."
+      "summary": "A withdrawal whose status text says it was unsuccessful can be shown to the user as a success.",
+      "reason": "Status text is matched by looking for the word for success before checking for failure words. A message such as 'unsuccessful' or 'not successful' contains that word and is reported as paid, so a failed payout can be displayed as completed and a watch for pending withdrawals could stop early."
     },
     {
       "file": "keno.py",
-      "function": "main",
+      "function": "run",
       "severity": "low",
-      "summary": "The bet amount typed for Keno is never checked, and the amount the program reports may not match what is actually wagered.",
-      "reason": "Zero, negative or invalid amounts are accepted as-is, and the amount is only used for the balance check and for displaying winnings and net result, not in the bet sent to the game. Displayed profit/loss and the 'enough balance' check can therefore be wrong compared with the real wager."
+      "summary": "The bet amount a user chooses for Keno is only used for the on-screen win and loss figures. It is never sent to the game.",
+      "reason": "The game request carries the picks and the number of rounds but no stake. If a user enters a stake other than the game's fixed one, the reported winnings and net result are computed on the wrong amount and do not match the real balance change."
     }
   ]
 }
