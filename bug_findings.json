@@ -1,8 +1,12 @@
-{"updated_at": "2026-12-03 00:15:10", "findings": [
-{"file": "batch_runner.py", "function": "batch_claim_cashback", "severity": "medium",
- "summary": "A brief internet hiccup while checking for claimable cashback makes a healthy account look expired and removes it from the saved token list.",
- "reason": "When the request itself fails because of a network problem, the result is treated the same as a genuine rejected or expired login. The account's token is then written to the expired log and deleted from the working token list, so the account is silently dropped from later runs until it is logged in again."},
-{"file": "jdb_dice.py", "function": "run", "severity": "low",
- "summary": "If the balance check fails because of a momentary network problem right before a dice session, the account is wrongly marked expired and removed from the active account list.",
- "reason": "Any non-successful balance response, including a plain connection failure, is handled as an expired login: the token is logged as expired and deleted from the account list. A healthy account with money in it can therefore be dropped from future bulk runs over a transient glitch. The same pattern exists in the keno game's balance pre-check."}
-]}
+{
+  "updated_at": "2026-12-03 03:14:29",
+  "findings": [
+    {
+      "file": "gcash_withdraw.py",
+      "function": "describe_withdraw_status",
+      "severity": "low",
+      "summary": "A withdrawal that the server describes as unsuccessful could be shown to the user as a successful payout.",
+      "reason": "The status wording is checked by looking for the word 'success' anywhere in the text before checking for failure words, so a message such as 'unsuccessful' or 'not successful' is classified as paid. The user could then believe money arrived (and a watch loop would stop) when the withdrawal actually failed."
+    }
+  ]
+}
