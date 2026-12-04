@@ -1,26 +1,12 @@
 {
-  "updated_at": "2026-12-04 00:14:17",
+  "updated_at": "2026-12-04 02:12:42",
   "findings": [
     {
-      "file": "keno.py",
-      "function": "connect",
+      "file": "Login_password.py",
+      "function": "verify_deposit_landed",
       "severity": "medium",
-      "summary": "A good account can be permanently removed from the account list after a brief, temporary server hiccup.",
-      "reason": "Before a Keno run, any balance-check answer other than a clean success or a plain network failure is treated as an expired login. The server is known to briefly reject valid sessions with a temporary error, so a healthy account can be logged as expired and deleted from the list after a single momentary glitch."
-    },
-    {
-      "file": "keno.py",
-      "function": "KenoSession.__init__",
-      "severity": "low",
-      "summary": "A live game connection can be left open if the final setup step fails.",
-      "reason": "After the game connection is opened, one more web request is made to finish setup. If that request fails, the error is raised without closing the connection, so repeated failures during bulk runs leave connections open and waste resources."
-    },
-    {
-      "file": "batch_runner.py",
-      "function": "_remove_token_from_account_file",
-      "severity": "low",
-      "summary": "The saved list of accounts can be wiped or cut short if the program stops while it is being updated.",
-      "reason": "The list is emptied and rewritten in place instead of being written to a temporary copy first. If the program is closed or crashes partway through the rewrite, the remaining accounts in the list can be lost."
+      "summary": "Checking the same completed deposit or withdrawal a second time can wrongly warn that the money never arrived or never left.",
+      "reason": "After a deposit or withdrawal is confirmed, the stored 'last known balance' is overwritten with the new balance. If the user presses the status check again (or another safety check refreshes the balance first), the before/after comparison sees no change and raises a false 'suspicious, do not deposit more' alert. This can make a healthy account look compromised and push the user to stop using it unnecessarily."
     }
   ]
 }
