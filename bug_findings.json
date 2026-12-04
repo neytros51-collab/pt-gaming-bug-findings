@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-04 06:14:18", "findings": []}
+{
+  "updated_at": "2026-12-04 09:14:27",
+  "findings": [
+    {
+      "file": "bag.py",
+      "function": "_export_bag_excel",
+      "severity": "low",
+      "summary": "When many accounts are checked at the same time, their exported spreadsheet reports can overwrite each other.",
+      "reason": "Each exported report is named only by the current second, not by the account. During a bulk check where several accounts finish within the same second, they write to the same file name, so only one account's report survives and the others are silently lost."
+    }
+  ]
+}
