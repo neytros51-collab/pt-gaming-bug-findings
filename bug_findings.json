@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-04 09:14:27",
-  "findings": [
-    {
-      "file": "bag.py",
-      "function": "_export_bag_excel",
-      "severity": "low",
-      "summary": "When many accounts are checked at the same time, their exported spreadsheet reports can overwrite each other.",
-      "reason": "Each exported report is named only by the current second, not by the account. During a bulk check where several accounts finish within the same second, they write to the same file name, so only one account's report survives and the others are silently lost."
-    }
-  ]
-}
+{"updated_at": "2026-12-04 12:14:24", "findings": [{"file": "Login_password.py", "function": "_remove_token_from_file / _update_token_file_line", "severity": "low", "summary": "The saved list of login tokens can be wiped if the app is closed or crashes at the wrong moment.", "reason": "When a token is removed or refreshed, the whole saved list is emptied first and then rewritten line by line. If the program is stopped, the machine loses power, or the disk fills up in between, every other account's saved token can be lost and would need to be logged in again."}]}
