@@ -1,1 +1,19 @@
-{"updated_at": "2026-12-04 12:14:24", "findings": [{"file": "Login_password.py", "function": "_remove_token_from_file / _update_token_file_line", "severity": "low", "summary": "The saved list of login tokens can be wiped if the app is closed or crashes at the wrong moment.", "reason": "When a token is removed or refreshed, the whole saved list is emptied first and then rewritten line by line. If the program is stopped, the machine loses power, or the disk fills up in between, every other account's saved token can be lost and would need to be logged in again."}]}
+{
+  "updated_at": "2026-12-04 15:14:09",
+  "findings": [
+    {
+      "file": "gcash_withdraw.py",
+      "function": "verify_withdraw_outcome",
+      "severity": "medium",
+      "summary": "A withdrawal can be reported as fully verified even though no check of the balance drop was actually made.",
+      "reason": "When the app has no earlier balance recorded for the account in the current run, the balance comparison is skipped, but a 'Success' status still produces a message saying the balance drop matched. A client could trust a confirmation that was never really cross-checked against their money."
+    },
+    {
+      "file": "gcash_withdraw.py",
+      "function": "_add_gcash_flow",
+      "severity": "low",
+      "summary": "The account password is shown on screen as it is typed when linking a payout number.",
+      "reason": "The password prompt uses normal visible input rather than a hidden one. Anyone looking at the screen, or a recorded or shared terminal session, can read the password."
+    }
+  ]
+}
