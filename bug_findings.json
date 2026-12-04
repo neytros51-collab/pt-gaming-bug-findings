@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-04 02:12:42",
-  "findings": [
-    {
-      "file": "Login_password.py",
-      "function": "verify_deposit_landed",
-      "severity": "medium",
-      "summary": "Checking the same completed deposit or withdrawal a second time can wrongly warn that the money never arrived or never left.",
-      "reason": "After a deposit or withdrawal is confirmed, the stored 'last known balance' is overwritten with the new balance. If the user presses the status check again (or another safety check refreshes the balance first), the before/after comparison sees no change and raises a false 'suspicious, do not deposit more' alert. This can make a healthy account look compromised and push the user to stop using it unnecessarily."
-    }
-  ]
-}
+{"updated_at": "2026-12-04 03:14:32", "findings": []}
