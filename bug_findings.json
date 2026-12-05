@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-05 09:14:05",
-  "findings": [
-    {
-      "file": "deposit_voucher.py",
-      "function": "run_deposit",
-      "severity": "low",
-      "summary": "Typing a non-numeric-looking amount such as 'nan' or 'inf' on the deposit screen makes the program crash instead of showing a friendly error.",
-      "reason": "The deposit amount check accepts special number words that pass the positive-number test, then tries to convert them to a whole number, which fails with an unhandled error. No money is sent, but the user loses their place in the flow and sees a confusing crash."
-    }
-  ]
-}
+{"updated_at": "2026-12-05 12:13:58", "findings": []}
