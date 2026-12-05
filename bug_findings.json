@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-05 03:14:22",
-  "findings": [
-    {
-      "file": "Login_password.py",
-      "function": "_load_sessions",
-      "severity": "medium",
-      "summary": "Saved logins can be missed when an account's phone number is typed with a leading zero, so the app may act as if the account has no saved session.",
-      "reason": "Saved sessions are stored under a cleaned-up version of the phone number (leading zero removed), but many parts of the app look them up using the number exactly as the user typed or loaded it. For numbers like 09171234567 the lookup finds nothing, which can force repeated fresh logins with new device identities, or make the post-withdrawal check report that no session exists even though a withdrawal was already submitted."
-    }
-  ]
-}
+{"updated_at": "2026-12-05 06:14:26", "findings": []}
