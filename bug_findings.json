@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-05 15:14:07",
-  "findings": [
-    {
-      "file": "pragmatic_roulette.py",
-      "function": "run",
-      "severity": "medium",
-      "summary": "A single dropped connection during a roulette round can cause the whole betting session to be repeated, placing real bets twice.",
-      "reason": "When a bet request times out or a winnings claim fails, the run is flagged as a connection problem and the entire session is automatically re-run from the start without the proxy. The earlier bet may already have been accepted by the game server, so the account can end up with duplicate real-money bets, and the retry also exposes the machine's real network address."
-    }
-  ]
-}
+{"updated_at": "2026-12-05 18:14:54", "findings": []}
