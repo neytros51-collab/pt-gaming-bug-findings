@@ -1,5 +1,1 @@
-{"updated_at": "2026-12-06 03:14:40", "findings": [
-{"file": "gcash_withdraw.py", "function": "verify_withdraw_outcome", "severity": "medium",
- "summary": "A new withdrawal can be reported as successfully completed when only an older withdrawal has actually finished.",
- "reason": "The check always looks at the most recent entry in the withdrawal history and remembers any entry already marked successful, returning that remembered answer immediately without comparing balances again. If a new withdrawal has not yet appeared in the history, or was never created, the check re-reads the previous completed one and confirms it as verified, so the user may be told money was paid out when the new request never went through."}
-]}
+{"updated_at": "2026-12-06 06:14:02", "findings": []}
