@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-07 15:14:45",
+  "updated_at": "2026-12-07 21:14:10",
   "findings": [
     {
-      "file": "deposit_voucher.py",
-      "function": "run_deposit",
-      "severity": "low",
-      "summary": "If attaching a bonus voucher to a deposit fails, the user is given no warning at all.",
-      "reason": "After a deposit order is created, the voucher attachment result is only reported when it succeeds; a failure prints nothing. The user may then pay expecting a bonus that was never linked to the order."
+      "file": "mei_relay.py",
+      "function": "_direct_post_local / direct_post",
+      "severity": "medium",
+      "summary": "A money-related request can be sent more than once if the first attempt appears to time out.",
+      "reason": "When the backup connection path does not get a reply in time, the request is automatically resent up to three times and then re-sent through a second route, even for actions like withdrawals or bets. If the first attempt actually went through but its reply was lost, the same action can be applied twice."
     }
   ]
 }
