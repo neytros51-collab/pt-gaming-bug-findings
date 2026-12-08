@@ -1,12 +1,19 @@
 {
-  "updated_at": "2026-12-07 21:14:10",
+  "updated_at": "2026-12-08 00:14:10",
   "findings": [
     {
-      "file": "mei_relay.py",
-      "function": "_direct_post_local / direct_post",
-      "severity": "medium",
-      "summary": "A money-related request can be sent more than once if the first attempt appears to time out.",
-      "reason": "When the backup connection path does not get a reply in time, the request is automatically resent up to three times and then re-sent through a second route, even for actions like withdrawals or bets. If the first attempt actually went through but its reply was lost, the same action can be applied twice."
+      "file": "Login_password.py",
+      "function": "verify_deposit_landed",
+      "severity": "low",
+      "summary": "A genuine deposit can be flagged as suspicious if the account's balance changes for other reasons right after it.",
+      "reason": "The check compares the balance now against a balance recorded before the deposit, so any bets lost in between make the balance look like it barely increased. The user is then told not to deposit into a perfectly healthy account."
+    },
+    {
+      "file": "keno.py",
+      "function": "KenoSession.bet",
+      "severity": "low",
+      "summary": "A bet can be reported as failed even though it was placed, if an unrelated game message arrives first.",
+      "reason": "The result is taken from whichever game data message arrives last, with no check that it is the actual bet result. If a different message arrives, reading it fails after the money was already staked, and the user does not see the true outcome."
     }
   ]
 }
