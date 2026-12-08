@@ -1,5 +1,1 @@
-{"updated_at": "2026-12-08 06:14:05", "findings": [
-{"file": "deposit_voucher.py", "function": "run_deposit", "severity": "low",
- "summary": "The deposit flow can crash with an error instead of a friendly message if the login session expires during the final safety check.",
- "reason": "The session is refreshed a second time right before the deposit is confirmed, and unlike the first refresh, a failure there is not caught. If the refresh fails, the user sees a raw error and the deposit is abandoned without a clear explanation."}
-]}
+{"updated_at": "2026-12-08 15:13:54", "findings": []}
