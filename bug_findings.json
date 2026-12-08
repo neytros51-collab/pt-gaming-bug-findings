@@ -1,19 +1,26 @@
 {
-  "updated_at": "2026-12-08 00:14:10",
+  "updated_at": "2026-12-08 03:14:26",
   "findings": [
+    {
+      "file": "jdb_dice.py",
+      "function": "_spin_with_retry (spin retry loop)",
+      "severity": "medium",
+      "summary": "A dice bet can be placed twice if the game's reply is slow and the balance has not updated yet.",
+      "reason": "When no reply arrives within the wait time, the tool checks whether the balance changed and, if not, sends the same bet again. If the first bet was accepted but its result or balance update arrives late, the second bet goes through as well, risking an unintended double stake."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "deposit_no_bonus / _post_with_retry",
+      "severity": "low",
+      "summary": "A deposit request may be sent more than once if the connection drops after the server already received it.",
+      "reason": "Network failures are retried automatically, including for requests that create a payment order. If the first attempt reached the server but the reply was lost, a second payment order can be created, leaving a duplicate unpaid order on the account."
+    },
     {
       "file": "Login_password.py",
       "function": "verify_deposit_landed",
       "severity": "low",
-      "summary": "A genuine deposit can be flagged as suspicious if the account's balance changes for other reasons right after it.",
-      "reason": "The check compares the balance now against a balance recorded before the deposit, so any bets lost in between make the balance look like it barely increased. The user is then told not to deposit into a perfectly healthy account."
-    },
-    {
-      "file": "keno.py",
-      "function": "KenoSession.bet",
-      "severity": "low",
-      "summary": "A bet can be reported as failed even though it was placed, if an unrelated game message arrives first.",
-      "reason": "The result is taken from whichever game data message arrives last, with no check that it is the actual bet result. If a different message arrives, reading it fails after the money was already staked, and the user does not see the true outcome."
+      "summary": "A genuine deposit can be wrongly flagged as suspicious if the balance was spent before the check ran.",
+      "reason": "The check compares the current balance against a balance remembered before the deposit. If bets or other activity lowered the balance in between, the increase looks too small and the deposit is reported as not reflected, which can wrongly make the user stop using a healthy account."
     }
   ]
 }
