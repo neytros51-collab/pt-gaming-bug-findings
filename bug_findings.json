@@ -1,26 +1,5 @@
-{
-  "updated_at": "2026-12-08 03:14:26",
-  "findings": [
-    {
-      "file": "jdb_dice.py",
-      "function": "_spin_with_retry (spin retry loop)",
-      "severity": "medium",
-      "summary": "A dice bet can be placed twice if the game's reply is slow and the balance has not updated yet.",
-      "reason": "When no reply arrives within the wait time, the tool checks whether the balance changed and, if not, sends the same bet again. If the first bet was accepted but its result or balance update arrives late, the second bet goes through as well, risking an unintended double stake."
-    },
-    {
-      "file": "Login_password.py",
-      "function": "deposit_no_bonus / _post_with_retry",
-      "severity": "low",
-      "summary": "A deposit request may be sent more than once if the connection drops after the server already received it.",
-      "reason": "Network failures are retried automatically, including for requests that create a payment order. If the first attempt reached the server but the reply was lost, a second payment order can be created, leaving a duplicate unpaid order on the account."
-    },
-    {
-      "file": "Login_password.py",
-      "function": "verify_deposit_landed",
-      "severity": "low",
-      "summary": "A genuine deposit can be wrongly flagged as suspicious if the balance was spent before the check ran.",
-      "reason": "The check compares the current balance against a balance remembered before the deposit. If bets or other activity lowered the balance in between, the increase looks too small and the deposit is reported as not reflected, which can wrongly make the user stop using a healthy account."
-    }
-  ]
-}
+{"updated_at": "2026-12-08 06:14:05", "findings": [
+{"file": "deposit_voucher.py", "function": "run_deposit", "severity": "low",
+ "summary": "The deposit flow can crash with an error instead of a friendly message if the login session expires during the final safety check.",
+ "reason": "The session is refreshed a second time right before the deposit is confirmed, and unlike the first refresh, a failure there is not caught. If the refresh fails, the user sees a raw error and the deposit is abandoned without a clear explanation."}
+]}
