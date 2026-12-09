@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-09 12:14:25",
-  "findings": [
-    {
-      "file": "Login_password.py",
-      "function": "_read_account_file / _save_session",
-      "severity": "low",
-      "summary": "If an account's saved login record is ever unreadable, the next login can silently wipe that account's other saved details.",
-      "reason": "A damaged or half-written saved record is treated as if it were empty, and the next save then writes only the fresh login data over it. Details such as the stored password and suspended-account flag are lost without any warning, so the app may stop auto-relogging in or may retry an account already marked as banned."
-    }
-  ]
-}
+{"updated_at": "2026-12-09 15:14:11", "findings": []}
