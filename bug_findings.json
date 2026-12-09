@@ -1,5 +1,1 @@
-{"updated_at": "2026-12-09 06:14:08", "findings": [
-{"file": "gcash_withdraw.py", "function": "verify_withdraw_outcome", "severity": "medium",
- "summary": "Checking the status of a withdrawal that already completed successfully a second time can wrongly flag the account as unsafe.",
- "reason": "After a successful withdrawal is confirmed once, the remembered balance is reset to the current balance. If the status is checked again for that same completed withdrawal, the app sees no further balance drop and concludes the money was never really deducted. It then shows an 'unsafe to deposit' warning and sends a false failure report."}
-]}
+{"updated_at": "2026-12-09 09:14:10", "findings": []}
