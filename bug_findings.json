@@ -1,1 +1,26 @@
-{"updated_at": "2026-12-09 18:14:16", "findings": [{"file": "Login_password.py", "function": "_read_account_file", "severity": "low", "summary": "A saved account login can be set aside and effectively lost after a brief file-access hiccup, even though the file itself is fine.", "reason": "If the saved login record cannot be opened twice in a row because another program (such as a sync or antivirus tool) is briefly holding it, it is treated the same as a damaged file and moved aside. Only the password and suspended flag are recovered, so the account's active login is dropped and it must log in again, which adds extra login activity for that account."}]}
+{
+  "updated_at": "2026-12-09 21:14:15",
+  "findings": [
+    {
+      "file": "pragmatic_roulette.py",
+      "function": "main",
+      "severity": "medium",
+      "summary": "A roulette bet amount typed as a non-number such as 'nan' or 'inf' is accepted as valid instead of being rejected.",
+      "reason": "The amount check only rejects values at or below zero, and special non-finite values slip past it. Such a value can then be used to build a real-money bet request, producing a malformed or unintended wager."
+    },
+    {
+      "file": "slot_games.py",
+      "function": "main",
+      "severity": "medium",
+      "summary": "A slot spin bet amount typed as 'nan' or 'inf' is accepted as valid instead of being rejected.",
+      "reason": "The amount check only rejects values at or below zero, so special non-finite values pass. They can then be sent as a real-money bet, giving a malformed or unintended wager."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "_menu_deposit_no_bonus",
+      "severity": "low",
+      "summary": "Typing 'nan' or 'inf' as a deposit amount crashes the deposit screen with an unhandled error.",
+      "reason": "The amount is converted to a whole number without first checking that it is a finite number, so these entries raise an uncaught error and abort the menu. Another deposit screen already guards against this, so behaviour is inconsistent."
+    }
+  ]
+}
