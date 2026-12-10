@@ -1,1 +1,19 @@
-{"updated_at": "2026-12-10 18:14:20", "findings": []}
+{
+  "updated_at": "2026-12-10 21:14:23",
+  "findings": [
+    {
+      "file": "Login_password.py",
+      "function": "_read_account_file",
+      "severity": "medium",
+      "summary": "A saved account record that is only temporarily locked by another program can be treated as corrupt and moved aside.",
+      "reason": "If the record cannot be opened for several seconds in a row (for example because antivirus or another process holds it), the app assumes it is damaged and renames it away, keeping only the saved password and suspension note. The account then appears logged out and its saved login details are lost, and a previously recorded suspension flag may be dropped."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "run_with_connection_retry",
+      "severity": "low",
+      "summary": "A real-money action that fails with a connection problem can be repeated immediately without confirming whether the first attempt already went through.",
+      "reason": "When a connection problem is reported after a request may already have reached the server, the whole action is re-run once without the proxy. If the first attempt was actually accepted, the same bet or claim could be submitted twice."
+    }
+  ]
+}
