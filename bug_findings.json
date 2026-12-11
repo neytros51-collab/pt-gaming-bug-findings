@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-11 00:13:51",
-  "findings": [
-    {
-      "file": "Login_password.py",
-      "function": "run_with_connection_retry",
-      "severity": "medium",
-      "summary": "A bet or other real-money action can be sent twice if the first attempt only appeared to fail because of a slow connection.",
-      "reason": "When a connection problem happens after a real-money request may already have reached the server, the app waits only a few seconds and then repeats the same request without the proxy. If the first request was actually processed, the second one can place a duplicate bet or action, and the repeat also exposes the real network address."
-    }
-  ]
-}
+{"updated_at": "2026-12-11 03:14:09", "findings": []}
