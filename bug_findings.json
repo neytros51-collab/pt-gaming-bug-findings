@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-11 12:14:28", "findings": []}
+{
+  "updated_at": "2026-12-11 15:14:16",
+  "findings": [
+    {
+      "file": "claim_free_spin.py",
+      "function": "run_one",
+      "severity": "low",
+      "summary": "A free-spin run can stop abruptly with an unhandled error if the balance lookup fails before the spin is even checked.",
+      "reason": "The first balance lookup happens outside the protected section, so a temporary server or network problem raises an error instead of being reported cleanly. In a bulk run this can interrupt that account's worker rather than skipping it with a friendly message."
+    }
+  ]
+}
