@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-11 09:14:11",
-  "findings": [
-    {
-      "file": "mei_relay.py",
-      "function": "direct_post",
-      "severity": "medium",
-      "summary": "A money-moving request can be sent twice if the first attempt fails partway and the app automatically tries a backup route.",
-      "reason": "When the first route returns a server error or a dropped connection after the request may already have been processed, the app silently resends the same request through a second route instead of treating the outcome as unknown. For actions like withdrawals or bets this could result in a duplicate transaction, and the user is never told it happened."
-    }
-  ]
-}
+{"updated_at": "2026-12-11 12:14:28", "findings": []}
