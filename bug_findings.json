@@ -1,33 +1,26 @@
 {
-  "updated_at": "2026-12-12 09:14:33",
+  "updated_at": "2026-12-12 12:14:36",
   "findings": [
     {
-      "file": "batch_runner.py",
-      "function": "batch_withdraw",
+      "file": "claim_free_spin.py",
+      "function": "_post_frame",
       "severity": "medium",
-      "summary": "When a bulk withdrawal's reply never arrives, it is shown as a plain failure even though the money may already have been sent.",
-      "reason": "If the connection drops while waiting for the server's answer, the withdrawal may still have gone through, but the bulk screen prints it the same as a clean rejection. A user who sees a red failure is likely to run it again and withdraw twice."
+      "summary": "A free-spin play request can be sent more than once if the connection drops right after it is sent.",
+      "reason": "The spin request is automatically re-sent up to three times on a connection error, even though the first attempt may already have reached the game server. This can cause extra spins to be played, and once the free spin is used up an extra spin could be charged as a real-money bet."
     },
     {
       "file": "Login_password.py",
       "function": "receive_activity_cashback",
       "severity": "low",
-      "summary": "A reward claim is automatically re-sent after a dropped connection, even though the first attempt may already have reached the server.",
-      "reason": "The request helper retries several times on connection errors, including ones that happen after the claim was delivered. This can produce confusing 'already claimed' errors or repeated claims on the same account."
+      "summary": "A cashback claim can be submitted several times if the connection drops after the first attempt was already received.",
+      "reason": "The claim request is automatically retried on connection errors without checking whether the first attempt went through. This can produce confusing duplicate-claim errors and wrong success or failure reports."
     },
     {
-      "file": "Login_password.py",
-      "function": "ensure_valid_session",
+      "file": "deposit_voucher.py",
+      "function": "bind_voucher",
       "severity": "low",
-      "summary": "Any unexpected non-success answer during the session check is treated as an expired login, which triggers a paid captcha solve and a fresh login.",
-      "reason": "Only a dropped connection is excluded; a temporary server error, rate limit or block page also leads to an automatic re-login. That wastes captcha credits and adds extra login activity that can make the account look suspicious."
-    },
-    {
-      "file": "batch_runner.py",
-      "function": "batch_dice",
-      "severity": "low",
-      "summary": "The balance report after a bulk run can list an out-of-date login token for accounts that were re-logged in during the run.",
-      "reason": "Tokens are read once before the run starts, but accounts may silently get a new login while running. The exported summary then shows a dead token for those accounts."
+      "summary": "A voucher redemption can be submitted again after a dropped connection even if the first attempt already succeeded.",
+      "reason": "The redemption request is retried automatically without any check of whether the earlier attempt was accepted. The user may be told the voucher failed when it was actually applied, or the voucher may be tried twice."
     }
   ]
 }
