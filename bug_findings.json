@@ -1,12 +1,19 @@
 {
-  "updated_at": "2026-12-12 03:14:08",
+  "updated_at": "2026-12-12 06:14:01",
   "findings": [
     {
-      "file": "slot_games.py",
-      "function": "run_spins / run_one (also claim_free_spin.py run_free_spins / run_one)",
+      "file": "claim_free_spin.py",
+      "function": "run_one",
       "severity": "medium",
-      "summary": "If the connection drops while a spin is being sent, the app can wrongly conclude nothing was sent and repeat the spin without the protective proxy.",
-      "reason": "The count of spins sent only goes up after the server replies, so a timeout while waiting for the reply to the very first spin leaves the count at zero even though the spin may already have been placed. The app treats that as proof that nothing was sent and automatically retries the whole run directly, which can place the spin twice and also exposes the real network address that the proxy is meant to hide."
+      "summary": "A spin whose reply is lost can be wrongly treated as never sent, so it may be placed twice.",
+      "reason": "When the very first real-money spin request is sent but its reply never arrives (for example a timeout), the tool treats it the same as 'nothing was ever sent'. It then repeats the whole run once without the proxy, so the first spin can be placed twice, and the user's real network address is exposed. The safe-retry flag should only be set when the failure happened before any spin request was sent."
+    },
+    {
+      "file": "slot_games.py",
+      "function": "run_one",
+      "severity": "medium",
+      "summary": "A spin whose reply is lost can be wrongly treated as never sent, so it may be placed twice.",
+      "reason": "When the very first real-money spin request is sent but its reply never arrives (for example a timeout), the tool treats it the same as 'nothing was ever sent'. It then repeats the whole run once without the proxy, so the first spin can be placed twice, and the user's real network address is exposed. The safe-retry flag should only be set when the failure happened before any spin request was sent."
     }
   ]
 }
