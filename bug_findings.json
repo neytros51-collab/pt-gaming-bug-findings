@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-12 00:13:58", "findings": []}
+{
+  "updated_at": "2026-12-12 03:14:08",
+  "findings": [
+    {
+      "file": "slot_games.py",
+      "function": "run_spins / run_one (also claim_free_spin.py run_free_spins / run_one)",
+      "severity": "medium",
+      "summary": "If the connection drops while a spin is being sent, the app can wrongly conclude nothing was sent and repeat the spin without the protective proxy.",
+      "reason": "The count of spins sent only goes up after the server replies, so a timeout while waiting for the reply to the very first spin leaves the count at zero even though the spin may already have been placed. The app treats that as proof that nothing was sent and automatically retries the whole run directly, which can place the spin twice and also exposes the real network address that the proxy is meant to hide."
+    }
+  ]
+}
