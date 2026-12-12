@@ -1,19 +1,33 @@
 {
-  "updated_at": "2026-12-12 06:14:01",
+  "updated_at": "2026-12-12 09:14:33",
   "findings": [
     {
-      "file": "claim_free_spin.py",
-      "function": "run_one",
+      "file": "batch_runner.py",
+      "function": "batch_withdraw",
       "severity": "medium",
-      "summary": "A spin whose reply is lost can be wrongly treated as never sent, so it may be placed twice.",
-      "reason": "When the very first real-money spin request is sent but its reply never arrives (for example a timeout), the tool treats it the same as 'nothing was ever sent'. It then repeats the whole run once without the proxy, so the first spin can be placed twice, and the user's real network address is exposed. The safe-retry flag should only be set when the failure happened before any spin request was sent."
+      "summary": "When a bulk withdrawal's reply never arrives, it is shown as a plain failure even though the money may already have been sent.",
+      "reason": "If the connection drops while waiting for the server's answer, the withdrawal may still have gone through, but the bulk screen prints it the same as a clean rejection. A user who sees a red failure is likely to run it again and withdraw twice."
     },
     {
-      "file": "slot_games.py",
-      "function": "run_one",
-      "severity": "medium",
-      "summary": "A spin whose reply is lost can be wrongly treated as never sent, so it may be placed twice.",
-      "reason": "When the very first real-money spin request is sent but its reply never arrives (for example a timeout), the tool treats it the same as 'nothing was ever sent'. It then repeats the whole run once without the proxy, so the first spin can be placed twice, and the user's real network address is exposed. The safe-retry flag should only be set when the failure happened before any spin request was sent."
+      "file": "Login_password.py",
+      "function": "receive_activity_cashback",
+      "severity": "low",
+      "summary": "A reward claim is automatically re-sent after a dropped connection, even though the first attempt may already have reached the server.",
+      "reason": "The request helper retries several times on connection errors, including ones that happen after the claim was delivered. This can produce confusing 'already claimed' errors or repeated claims on the same account."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "ensure_valid_session",
+      "severity": "low",
+      "summary": "Any unexpected non-success answer during the session check is treated as an expired login, which triggers a paid captcha solve and a fresh login.",
+      "reason": "Only a dropped connection is excluded; a temporary server error, rate limit or block page also leads to an automatic re-login. That wastes captcha credits and adds extra login activity that can make the account look suspicious."
+    },
+    {
+      "file": "batch_runner.py",
+      "function": "batch_dice",
+      "severity": "low",
+      "summary": "The balance report after a bulk run can list an out-of-date login token for accounts that were re-logged in during the run.",
+      "reason": "Tokens are read once before the run starts, but accounts may silently get a new login while running. The exported summary then shows a dead token for those accounts."
     }
   ]
 }
