@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-14 18:13:59", "findings": []}
+{
+  "updated_at": "2026-12-14 21:14:06",
+  "findings": [
+    {
+      "file": "gcash_withdraw.py",
+      "function": "verify_withdraw_outcome",
+      "severity": "medium",
+      "summary": "Checking the status of a completed withdrawal a second time can wrongly show it as unsafe or suspicious.",
+      "reason": "After a withdrawal is confirmed once, the saved reference balance is updated to the post-withdrawal amount. If the status is checked again, the balance has not dropped any further, so the safety comparison concludes the money was never deducted and flags a false alarm (and reports a failed withdrawal remotely). This can cause users to wrongly believe an account is unsafe to deposit into."
+    }
+  ]
+}
