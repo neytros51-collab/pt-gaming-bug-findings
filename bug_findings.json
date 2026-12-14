@@ -1,4 +1,1 @@
-{"updated_at": "2026-12-13 21:13:57", "findings": [
-{"file":"bag.py","function":"check_bag","severity":"low","summary":"If the connection drops while checking for claimable cashback, the app reports a plain failure instead of a connection problem.","reason":"The caller relies on a connection-problem signal to decide whether to retry without the proxy. A dropped connection at the cashback lookup step is reported as an ordinary failure, so that retry never happens and a claimable cashback can be missed until the next manual run."},
-{"file":"withdrawal_checker.py","function":"main","severity":"low","summary":"A one-off withdrawal status check that hits a network hiccup tells the user to log in again, which is misleading.","reason":"Only watch mode tolerates a dropped connection. In a single check, a temporary network error is shown as if the session had expired, so the user may needlessly re-login instead of just retrying."}
-]}
+{"updated_at": "2026-12-14 00:13:41", "findings": []}
