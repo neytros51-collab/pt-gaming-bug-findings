@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-15 00:13:54", "findings": []}
+{
+  "updated_at": "2026-12-15 03:14:08",
+  "findings": [
+    {
+      "file": "ColorGame.py",
+      "function": "place_bet",
+      "severity": "low",
+      "summary": "A single-account Color Game bet can leave its live game connection open if the connection drops while waiting for the betting window or while submitting the bet.",
+      "reason": "If the connection fails while waiting for the betting window to open, or at the moment the bet is submitted, the error is passed up without closing the connection. Repeated failures can leave stale connections open and, on a send failure, the caller gets a raw error instead of a clear result for that account."
+    }
+  ]
+}
