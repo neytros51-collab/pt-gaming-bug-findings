@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-16 15:14:19",
+  "updated_at": "2026-12-16 18:14:01",
   "findings": [
     {
       "file": "deposit_voucher.py",
       "function": "run_deposit",
       "severity": "low",
-      "summary": "A deposit with a missing order reference can be reported as confirmed using an older, unrelated deposit.",
-      "reason": "If the server accepts a deposit but returns no order reference, the follow-up check still runs without one. It then looks at the account's most recent deposit instead of the new one. If that older deposit was already completed, the tool can say the new deposit landed when it hasn't."
+      "summary": "After a bonus voucher is successfully attached to a new deposit, the app still remembers it as an unconfirmed attempt.",
+      "reason": "The reminder of the pending voucher is only erased by the automatic claim path, not by the normal deposit path that just confirmed success. Later, the automatic claim can wrongly treat the same deposit as having an unfinished voucher attempt and try to submit it a second time, causing a confusing warning or a rejected duplicate request."
     }
   ]
 }
