@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-16 12:14:01", "findings": []}
+{
+  "updated_at": "2026-12-16 15:14:19",
+  "findings": [
+    {
+      "file": "deposit_voucher.py",
+      "function": "run_deposit",
+      "severity": "low",
+      "summary": "A deposit with a missing order reference can be reported as confirmed using an older, unrelated deposit.",
+      "reason": "If the server accepts a deposit but returns no order reference, the follow-up check still runs without one. It then looks at the account's most recent deposit instead of the new one. If that older deposit was already completed, the tool can say the new deposit landed when it hasn't."
+    }
+  ]
+}
