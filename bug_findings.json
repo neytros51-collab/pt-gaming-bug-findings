@@ -1,1 +1,5 @@
-{"updated_at": "2026-12-17 03:14:09", "findings": []}
+{"updated_at": "2026-12-17 06:14:09", "findings": [
+{"file": "batch_runner.py", "function": "batch_check_balance", "severity": "low",
+ "summary": "A temporary server error during a bulk balance check can cause a perfectly good saved login to be marked as expired and dropped from the recent-logins list.",
+ "reason": "Any reply other than a clean success or a network failure is treated as proof the login expired, so a momentary server hiccup or rate-limit reply gets the account's login logged as dead and removed from the saved list. The user then has to log that account in again even though nothing was wrong with it."}
+]}
