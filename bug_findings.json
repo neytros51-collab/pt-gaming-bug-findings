@@ -1,5 +1,1 @@
-{"updated_at": "2026-12-17 15:13:59", "findings": [
-{"file": "gcash_withdraw.py", "function": "withdraw_for_phone", "severity": "medium",
- "summary": "A withdrawal can be shown as definitely rejected when the server actually replied with an unreadable or error page, even though the money may have been sent.",
- "reason": "If the server (or a gateway in front of it) answers the withdrawal request with a non-standard error page instead of a normal reply, the app treats it as a clean refusal rather than an unknown outcome. The user may then retry or assume nothing was withdrawn, risking a duplicate withdrawal or a missed payout, and the follow-up status check that is done for unknown outcomes is skipped."}
-]}
+{"updated_at": "2026-12-17 18:14:05", "findings": []}
