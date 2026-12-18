@@ -1,1 +1,19 @@
-{"updated_at": "2026-12-18 09:13:56", "findings": []}
+{
+  "updated_at": "2026-12-18 12:14:14",
+  "findings": [
+    {
+      "file": "batch_runner.py",
+      "function": "batch_claim_cashback",
+      "severity": "medium",
+      "summary": "A temporary rate-limit or block reply while claiming bulk cashback can make a perfectly good logged-in account be treated as expired and dropped from the saved account list.",
+      "reason": "Any reply that is not a clean success or a plain connection failure is treated as proof the login has expired, so a momentary server rate-limit or firewall block gets the account's saved login logged as dead and removed. The user then has to log that account in again even though nothing was wrong with it."
+    },
+    {
+      "file": "JDBmines.py / jdb_dice.py",
+      "function": "run_for_logged_in_phones pre-bet balance check (Mines and Dice)",
+      "severity": "medium",
+      "summary": "If the balance check before a Mines or Dice bet gets any unexpected server reply, such as a temporary rate-limit, the account's login is wrongly marked expired and removed.",
+      "reason": "The pre-bet balance check treats every failure that is not a connection error as an expired login, and deletes the saved token. A short-lived rate-limit or block therefore silently drops working accounts from bulk runs, while the equivalent Keno check already skips the run and keeps the account."
+    }
+  ]
+}
