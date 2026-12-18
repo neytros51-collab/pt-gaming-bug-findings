@@ -1,1 +1,19 @@
-{"updated_at": "2026-12-17 21:14:21", "findings": []}
+{
+  "updated_at": "2026-12-18 00:14:13",
+  "findings": [
+    {
+      "file": "batch_runner.py",
+      "function": "batch_cashback worker (bulk cashback check)",
+      "severity": "medium",
+      "summary": "A temporary server hiccup during a bulk cashback check can make a healthy, logged-in account look expired and drop its saved login.",
+      "reason": "Any reply other than a clean success (including a temporary rate-limit error or a non-standard server page) is treated as proof the login expired. The account's saved token is then written to the expired list and removed from the token file, even though the session was fine. The same mistake was already fixed for the bulk balance checks but not for this cashback check."
+    },
+    {
+      "file": "Login_password.py",
+      "function": "main startup auto-resume / session resume (check_balance callers)",
+      "severity": "low",
+      "summary": "If the network drops while the app is restoring the last used account, the saved login is wrongly marked expired and removed.",
+      "reason": "When the balance lookup used to confirm a saved session fails because of a connection problem, a rate-limit error, or an unexpected server page, the result is handled the same as a truly expired login. The token is moved to the expired list and deleted from the token file, forcing an unnecessary fresh login that can trigger extra verification."
+    }
+  ]
+}
