@@ -1,1 +1,5 @@
-{"updated_at": "2026-12-18 18:14:13", "findings": []}
+{"updated_at": "2026-12-18 21:14:18", "findings": [
+{"file": "keno.py", "function": "_get_with_retry", "severity": "low",
+ "summary": "Each Keno table lookup opens a network connection that is never closed afterwards.",
+ "reason": "Every time the Keno game page or connection details are fetched, a fresh network connection is created and left open instead of being released. In a long bulk run across many accounts these unclosed connections build up, which can slow the app down or eventually cause connection failures."}
+]}
