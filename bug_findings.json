@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-18 03:14:07",
-  "findings": [
-    {
-      "file": "claim_free_spin.py",
-      "function": "run_free_spins / run_one",
-      "severity": "low",
-      "summary": "A free spin that was actually sent can be reported as definitely not sent if the connection drops while waiting for the reply.",
-      "reason": "The spin counter only goes up after the server replies, so a timeout on the very first spin leaves it at zero even though the server may have already accepted and played that spin. The run is then labelled as a failure where nothing was sent, which can cause an automatic retry and a misleading result for that account."
-    }
-  ]
-}
+{"updated_at": "2026-12-18 06:14:08", "findings": []}
