@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-23 15:14:15",
-  "findings": [
-    {
-      "file": "claim_free_spin.py",
-      "function": "run_one / run_free_spins",
-      "severity": "medium",
-      "summary": "A free spin whose reply gets lost on a bad connection can be treated as never sent and then automatically sent again without the proxy.",
-      "reason": "The free-spin counter only goes up after the server's reply arrives, so if the spin request reaches the server but the reply times out, the run reports zero spins sent and marks the request as definitely not sent. The automatic retry then resubmits the same spin directly from the real network address, which risks a duplicate spin (possibly at real-money stakes if the free spin was already used) and exposes the real IP."
-    }
-  ]
-}
+{"updated_at": "2026-12-23 18:14:25", "findings": []}
