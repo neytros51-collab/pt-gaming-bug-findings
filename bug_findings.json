@@ -1,12 +1,1 @@
-{
-  "updated_at": "2026-12-26 15:14:07",
-  "findings": [
-    {
-      "file": "claim_free_spin.py",
-      "function": "run_one",
-      "severity": "low",
-      "summary": "A free-spin claim that fails right at the moment the spin is sent can be wrongly treated as 'never reached the server' and automatically retried without the protective proxy.",
-      "reason": "If the connection drops or times out after the spin request was already delivered but before any reply arrived, the tool still reports that nothing was sent. The automatic retry then repeats the claim directly from the user's real network address, which can double-submit the spin and expose the real IP the proxy is meant to hide."
-    }
-  ]
-}
+{"updated_at": "2026-12-26 21:13:49", "findings": []}
