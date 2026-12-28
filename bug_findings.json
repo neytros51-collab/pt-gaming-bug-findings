@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-28 06:14:20", "findings": []}
+{
+  "updated_at": "2026-12-28 09:14:01",
+  "findings": [
+    {
+      "file": "withdrawal_checker.py",
+      "function": "main",
+      "severity": "low",
+      "summary": "A temporary server rate-limit while checking withdrawal status is reported as if the login had expired.",
+      "reason": "When the server briefly refuses a status check because of too many requests, the checker stops and tells the user to log in again. Logging in again does nothing to fix it and can add unnecessary logins to the account. It should wait and retry instead, like it already does for network problems."
+    }
+  ]
+}
