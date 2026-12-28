@@ -1,1 +1,12 @@
-{"updated_at": "2026-12-28 12:14:01", "findings": []}
+{
+  "updated_at": "2026-12-28 15:14:05",
+  "findings": [
+    {
+      "file": "claim_free_spin.py",
+      "function": "run_one",
+      "severity": "low",
+      "summary": "A free spin that may already have been sent can be wrongly reported as definitely not sent after a connection problem.",
+      "reason": "If the connection drops while the spin request itself is waiting for a reply, nothing is recorded as sent even though the server may have processed it. The account is then flagged as safe to retry automatically, which could lead to a duplicate attempt or a misleading result."
+    }
+  ]
+}
