@@ -1,1 +1,19 @@
-{"updated_at": "2026-12-31 21:14:14", "findings": []}
+{
+ "updated_at": "2026-12-31 21:14:31",
+ "findings": [
+  {
+   "file": "batch_runner.py",
+   "function": "batch_claim_cashback",
+   "severity": "medium",
+   "summary": "A temporary server hiccup while checking for claimable cashback can make a healthy account look like its login expired.",
+   "reason": "When the cashback lookup returns any reply other than success (including a short-lived rate-limit error that clears on retry), the account's saved login is recorded as expired and removed from the token list. The user then has to log that account in again, and a claimable cashback is skipped for that run."
+  },
+  {
+   "file": "Login_password.py",
+   "function": "_menu_login / auto-resume of last session",
+   "severity": "low",
+   "summary": "If the network briefly drops while resuming a saved session, the saved login can be wrongly discarded as expired.",
+   "reason": "The resume check treats every non-success reply, including a plain connection failure, as proof the login expired and moves the token to the expired list. A working session is lost and the user is forced to log in again for no real reason."
+  }
+ ]
+}
